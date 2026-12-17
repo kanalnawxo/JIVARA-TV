@@ -7,7 +7,20 @@
  try {
   var ua = navigator.userAgent || '';
   var isIOS = /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  if (!isIOS) location.replace('https://kanalnawxo.github.io/JIVARA-TV/ios-blocked.html');
+  if (!isIOS) {
+    location.replace('https://kanalnawxo.github.io/JIVARA-TV/ios-blocked.html');
+    return;
+  }
+  var href = 'JIVARA_TV_IOS.html?download=1';
+  document.addEventListener('DOMContentLoaded', function () {
+    var a = document.createElement('a');
+    a.href = href;
+    a.download = 'JIVARA_TV_IOS.html';
+    a.textContent = 'Download JIVARA TV - IOS';
+    a.style.cssText = 'position:fixed;top:8px;left:8px;z-index:99999;padding:8px 12px;border-radius:8px;background:#0b2740;color:#f0d79a;border:1px solid #d6b35b;text-decoration:none;font-size:12px';
+    document.body.appendChild(a);
+    setTimeout(function () { try { a.click(); } catch (e) { } }, 150);
+  });
  } catch (e) { }
 })();
 </script>
