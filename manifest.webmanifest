@@ -1,28 +1,14 @@
 {
-  "id": "./iphone.html",
-  "name": "JIVARA TV",
-  "short_name": "JIVARA TV",
-  "description": "JIVARA TV - Live channels, movies and dramas",
-  "lang": "ckb",
-  "dir": "rtl",
-  "start_url": "./iphone.html",
+  "name": "JIVARA TV - IOS",
+  "short_name": "JIVARA TV - IOS",
+  "description": "JIVARA TV for iOS devices",
+  "start_url": "./ios.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "any",
   "background_color": "#020b16",
-  "theme_color": "#020b16",
+  "theme_color": "#0b2740",
+  "orientation": "any",
   "icons": [
-    {
-      "src": "./APK%20LOGO.png",
-      "sizes": "any",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./APK%20LOGO.png",
-      "sizes": "any",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
+    { "src": "ios-icon-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
   ]
 }
