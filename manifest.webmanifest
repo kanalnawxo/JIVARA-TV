@@ -1,0 +1,14 @@
+{
+  "name": "JIVARA TV - IOS",
+  "short_name": "JIVARA TV - IOS",
+  "description": "JIVARA TV for iOS devices",
+  "start_url": "./ios.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#020b16",
+  "theme_color": "#0b2740",
+  "orientation": "any",
+  "icons": [
+    { "src": "ios-icon-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
+  ]
+}
