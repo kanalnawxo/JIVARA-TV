@@ -2,6 +2,11 @@
 <!DOCTYPE html>
 <html lang="ckb" dir="rtl">
 <head>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="JIVARA TV - IOS">
+<link rel="apple-touch-icon" href="ios-icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
 <script>
 (function(){
  try {
@@ -11,17 +16,57 @@
     location.replace('https://kanalnawxo.github.io/JIVARA-TV/ios-blocked.html');
     return;
   }
-  var href = 'JIVARA_TV_IOS.html?download=1';
-  document.addEventListener('DOMContentLoaded', function () {
-    var a = document.createElement('a');
-    a.href = href;
-    a.download = 'JIVARA_TV_IOS.html';
-    a.textContent = 'Download JIVARA TV - IOS';
-    a.style.cssText = 'position:fixed;top:8px;left:8px;z-index:99999;padding:8px 12px;border-radius:8px;background:#0b2740;color:#f0d79a;border:1px solid #d6b35b;text-decoration:none;font-size:12px';
-    document.body.appendChild(a);
-    setTimeout(function () { try { a.click(); } catch (e) { } }, 150);
-  });
+  window.__JIVARA_IOS__ = true;
  } catch (e) { }
+})();
+(function(){
+ function standalone(){
+  return (window.navigator && navigator.standalone === true) ||
+         (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+ }
+ function pill(){
+  if (document.getElementById('jivara-a2hs-pill')) return;
+  var b = document.createElement('button');
+  b.id = 'jivara-a2hs-pill';
+  b.textContent = '📲 Add to Home Screen';
+  b.style.cssText = 'position:fixed;bottom:14px;left:14px;z-index:2147482000;padding:10px 14px;border:1px solid #f0d79a;border-radius:999px;background:#0b2740ee;color:#f0d79a;font-size:12px;font-weight:700';
+  b.onclick = function(){
+    var old = document.getElementById('jivara-a2hs'); if (old) old.parentNode.removeChild(old);
+    show();
+  };
+  document.body.appendChild(b);
+ }
+ function show(){
+  if (document.getElementById('jivara-a2hs')) return;
+  var wrap = document.createElement('div');
+  wrap.id = 'jivara-a2hs';
+  wrap.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(2,11,22,.94);display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box';
+  var card = document.createElement('div');
+  card.style.cssText = 'max-width:430px;width:100%;background:linear-gradient(145deg,#0b2740,#06172a);border:1px solid #2a4d6b;border-radius:18px;padding:26px 24px;color:#f4f8ff;font-family:-apple-system,BlinkMacSystemFont,Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 20px 50px #000b';
+  card.innerHTML = '<div style="font-size:42px;line-height:1;margin-bottom:8px">📲</div>' +
+    '<div style="font-size:21px;font-weight:700;color:#f0d79a;margin-bottom:8px">JIVARA TV - IOS</div>' +
+    '<div style="font-size:14px;line-height:1.8;color:#cfe3f2;margin-bottom:16px">بۆ دانانی ئەپەکە لەسەر شاشەی سەرەکی:</div>' +
+    '<ol style="text-align:right;direction:rtl;font-size:14px;line-height:2;color:#e3eef8;margin:0 0 20px;padding-inline-start:22px">' +
+    '<li>دوگمەی <b>Share</b> (⬆️) لە خوارەوەی Safari بگرە.</li>' +
+    '<li><b>Add to Home Screen</b> هەڵبژێرە.</li>' +
+    '<li>دوگمەی <b>Add</b> بگرە.</li>' +
+    '</ol>' +
+    '<button id="jivara-a2hs-close" style="width:100%;padding:12px;border:0;border-radius:10px;background:#1d6fa5;color:#fff;font-size:15px;font-weight:700">تێگەیشتم، ئەپەکە بکەرەوە</button>';
+  wrap.appendChild(card);
+  document.body.appendChild(wrap);
+  document.getElementById('jivara-a2hs-close').onclick = function(){
+    wrap.parentNode.removeChild(wrap);
+    try { sessionStorage.setItem('jivara_a2hs_seen','1'); } catch(e){}
+    pill();
+  };
+ }
+ function start(){
+  if (!window.__JIVARA_IOS__ || standalone()) return;
+  try { if (sessionStorage.getItem('jivara_a2hs_seen') === '1') { pill(); return; } } catch(e){}
+  show();
+ }
+ if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+ else start();
 })();
 </script>
 <script>
