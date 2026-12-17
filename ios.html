@@ -4,6 +4,15 @@
 <head>
 <script>
 (function(){
+ try {
+  var ua = navigator.userAgent || '';
+  var isIOS = /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (!isIOS) location.replace('https://kanalnawxo.github.io/JIVARA-TV/ios-blocked.html');
+ } catch (e) { }
+})();
+</script>
+<script>
+(function(){
  var P=Array.prototype,O=Object,E=window.Element&&Element.prototype;
  function def(o,n,f){if(!o[n])O.defineProperty(o,n,{value:f,configurable:true,writable:true});}
  def(P,'includes',function(x,i){return this.indexOf(x,i)!==-1;});
@@ -62,7 +71,7 @@ window.iosFetchUrl = function (u) {
 };
 </script>
 <meta name="jivara-bundle" content="9999999999">
-<meta name="jivara-apk-version" content="9">
+<meta name="jivara-apk-version" content="76">
 <!-- OTA loader removed: it used document.write() during parsing and could duplicate the whole UI. -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1282,7 +1291,7 @@ http://195.128.27.253/548607065148/955372318450/931923
     }
     catch (e) { } }
     const JIVARA_API = 'https://late-paper-d34e.jivarakamal8.workers.dev';
-    const APP_VERSION_CODE = 9;
+    const APP_VERSION_CODE = 76;
     let remoteDramas = [];
     let selectedDramaId = null;
     let selectedMovieId = null;
@@ -1375,8 +1384,9 @@ http://195.128.27.253/548607065148/955372318450/931923
         if (box) {
             const latest = Number(cfg.latestVersionCode) || 0;
             if (latest > APP_VERSION_CODE) {
-                const name = String(cfg.latestVersionName || '').trim(), extra = String(cfg.updateMessage || '').trim();
-                box.textContent = '🔔 وەشانی نوێی ئەپ' + (name ? ' (' + name + ')' : '') + ' بەردەستە. ' + (extra ? extra + ' ' : '') + 'بۆ دابەزاندن: ' + String(cfg.downloadPage || cfg.apkUrl || '');
+                const name = String(cfg.latestVersionName || '').trim();
+                var iosUrl = String(cfg.iosDownloadPage || (location.origin + location.pathname));
+                box.textContent = '🔔 وەشانی نوێی ئەپ' + (name ? ' (' + name + ')' : '') + ' بەردەستە. بۆ نوێکردنەوە لە iOS: ' + iosUrl;
                 box.style.display = 'block';
             }
             else {
