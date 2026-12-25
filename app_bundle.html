@@ -277,6 +277,9 @@ html.pointer-active .channel:focus:not(:hover){outline:1px solid #2b8cf1;outline
 .player-screen{position:relative;background:#000;aspect-ratio:16/9;width:100%;
  max-height:52vh;border-radius:9px;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .player-screen video{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:contain;background:#000;transition:none!important;animation:none!important}
+/* JIVARA TV overlay from custom M3U hz-* attributes. */
+#jivaraChannelMark{position:absolute;z-index:30;display:none;pointer-events:none;object-fit:contain;max-width:28vw;max-height:24vh;filter:drop-shadow(0 1px 3px rgba(0,0,0,.55))}
+#jivaraChannelMark.is-visible{display:block}
 /* Keep native playback icons/transport controls off the video surface; use the app controls and TV remote instead. */
 .player-screen video::-webkit-media-controls,.player-screen video::-webkit-media-controls-enclosure,.player-screen video::-webkit-media-controls-panel,.player-screen video::-webkit-media-controls-overlay-play-button{display:none !important;-webkit-appearance:none !important;opacity:0 !important;visibility:hidden !important;pointer-events:none !important}
 .idle{position:absolute;top:0;right:0;bottom:0;left:0;background:radial-gradient(ellipse,#10314d,#02070d 75%);
@@ -502,6 +505,7 @@ html.pointer-active .channel:focus:not(:hover){outline:1px solid #2b8cf1;outline
       <div class="player-screen" id="playerScreen" tabindex="0" role="button" aria-label="کلیک بکە بۆ گەورەکردن یان گەڕاندنەوەی شاشە">
        <video id="video" playsinline preload="auto" fetchpriority="high" disablepictureinpicture disableremoteplayback></video>
        <video id="episodeVideo" playsinline preload="auto" disablepictureinpicture style="display:none"></video>
+       <img id="jivaraChannelMark" alt="JIVARA TV channel watermark" aria-hidden="true">
        <div class="episode-player-controls" id="episodePlayerControls" aria-label="کۆنترۆڵی پەخشکردنی ئەڵقە">
         <div class="episode-seek-row"><span id="episodeCurrentTime">00:00</span><input id="episodeSeek" type="range" min="0" max="100" step="1" value="0" aria-label="شوێنی پەخش"><span id="episodeDuration">00:00</span></div>
         <div class="episode-control-buttons">
@@ -1106,7 +1110,7 @@ http://195.128.27.253/548607065148/955372318450/931923
                 const comma = info.indexOf(',');
                 const display = comma >= 0 ? info.slice(comma + 1).trim() : attr('tvg-name');
                 const name = attr('tvg-name') || display || 'Unnamed channel';
-                result.push({ id: 'm3u-' + groupId + '-' + result.length + '-' + Math.random().toString(36).slice(2, 7), name: display || name, logo: attr('tvg-logo'), url: line, group: groupId });
+                result.push({ id: 'm3u-' + groupId + '-' + result.length + '-' + Math.random().toString(36).slice(2, 7), name: display || name, logo: attr('tvg-logo'), url: line, group: groupId, hzPin: attr('hz-pin'), hzMark: attr('hz-mark'), hzPos: attr('hz-pos'), hzSize: attr('hz-size') });
                 info = '';
             }
         }
@@ -1587,6 +1591,30 @@ http://195.128.27.253/548607065148/955372318450/931923
     let activePage = 'home';
     const videoA = $('#video');
     const playerScreen = $('#playerScreen');
+    const jivaraChannelMark = $('#jivaraChannelMark');
+    function hideJivaraChannelMark() {
+        if (!jivaraChannelMark) return;
+        jivaraChannelMark.classList.remove('is-visible');
+        jivaraChannelMark.removeAttribute('src');
+    }
+    function showJivaraChannelMark(channel) {
+        if (!jivaraChannelMark || !channel || channel.hzPin !== '1' || !/^https?:\/\//i.test(channel.hzMark || '')) {
+            hideJivaraChannelMark();
+            return;
+        }
+        const pos = String(channel.hzPos || '82.8,6.6').split(',').map(Number);
+        const x = Number.isFinite(pos[0]) ? Math.max(0, Math.min(100, pos[0])) : 82.8;
+        const y = Number.isFinite(pos[1]) ? Math.max(0, Math.min(100, pos[1])) : 6.6;
+        const size = String(channel.hzSize || 'm').toLowerCase();
+        const width = size === 's' ? 64 : size === 'l' ? 144 : 104;
+        jivaraChannelMark.style.left = x + '%';
+        jivaraChannelMark.style.top = y + '%';
+        jivaraChannelMark.style.width = width + 'px';
+        jivaraChannelMark.style.height = 'auto';
+        jivaraChannelMark.style.transform = 'translate(-50%, -50%)';
+        if (jivaraChannelMark.getAttribute('src') !== channel.hzMark) jivaraChannelMark.src = channel.hzMark;
+        jivaraChannelMark.classList.add('is-visible');
+    }
     let video = videoA;
     const idle = $('#idle');
     function toast(message) {
@@ -2070,6 +2098,7 @@ http://195.128.27.253/548607065148/955372318450/931923
         catch (e) { }
     }
     function cleanPlayer() {
+        hideJivaraChannelMark();
         stopAndroidPlayer();
         ++streamSession;
         try {
@@ -2211,6 +2240,7 @@ http://195.128.27.253/548607065148/955372318450/931923
         const keepPlayerFullscreen = !!(document.fullscreenElement === playerScreen || (playerScreen === null || playerScreen === void 0 ? void 0 : playerScreen.classList.contains('is-fullscreen')));
         const previousGroup = currentGroup;
         currentChannel = c;
+        showJivaraChannelMark(c);
         currentGroup = c.group;
         $('#nowTitle').textContent = c.name;
         $('#programTitle').textContent = c.name;
@@ -2356,6 +2386,7 @@ http://195.128.27.253/548607065148/955372318450/931923
         cleanPlayer();
         clearTimeout(episodeFallbackTimer);
         currentChannel = channel;
+        hideJivaraChannelMark();
         $('#nowTitle').textContent = channel.name;
         $('#programTitle').textContent = channel.name;
         // playerScreen دەبرێتە body تا لەسەر پەڕەی دراما (نەک لیستی کەناڵەکان) پڕ شاشە بێت.
