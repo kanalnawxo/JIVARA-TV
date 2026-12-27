@@ -26,12 +26,13 @@ jobs:
           sha256sum "JIVARA_TV_fixed_v1.0.5.apk"
           unzip -t "JIVARA_TV_fixed_v1.0.5.apk"
           apktool d -f "JIVARA_TV_fixed_v1.0.5.apk" -o decoded
-          mkdir -p inspection/smali/com/jivara/tv inspection/res/layout inspection/res/values
+          mkdir -p inspection/smali/com/jivara/tv inspection/res/layout inspection/res/values inspection/res/values-v21 inspection/res/values-v26
           cp decoded/assets/index.html inspection/index.html
           cp decoded/AndroidManifest.xml inspection/AndroidManifest.xml
           cp decoded/res/layout/exo_player_view.xml inspection/res/layout/
-          cp decoded/res/values/attrs.xml inspection/res/values/ || true
-          cp decoded/res/values/public.xml inspection/res/values/ || true
+          cp decoded/res/values/*.xml inspection/res/values/ || true
+          cp decoded/res/values-v21/*.xml inspection/res/values-v21/ 2>/dev/null || true
+          cp decoded/res/values-v26/*.xml inspection/res/values-v26/ 2>/dev/null || true
           for f in decoded/smali_classes3/com/jivara/tv/MainActivity*.smali; do
             test -f "$f" && cp "$f" inspection/smali/com/jivara/tv/
           done
@@ -39,8 +40,8 @@ jobs:
           grep -RniE "AndroidPlayer|isPlaying|fastForward|rewind|seekTo|pause|play" decoded/smali* > inspection/player-bridge-search.txt || true
           echo "PlayerView layout:"
           cat inspection/res/layout/exo_player_view.xml
-          echo "Relevant resource attributes:"
-          grep -RniE 'surface_type|texture_view|surface_view' decoded/res/values inspection/res/layout || true
+          echo "Relevant resource attributes and styles:"
+          grep -RniE 'surface_type|texture_view|surface_view|playerViewStyle|PlayerView' inspection/res/values* || true
           echo "Native player layout matches:"
           cat inspection/native-player-layout.txt || true
       - name: Upload decoded player source and bridge
