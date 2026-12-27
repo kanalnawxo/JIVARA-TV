@@ -30,24 +30,20 @@ jobs:
           apktool d -f "JIVARA_TV_fixed_v1.0.5.apk" -o decoded
           find decoded/assets -maxdepth 3 -type f -print | sort
           test -f decoded/assets/index.html
-          mkdir -p inspection
+          mkdir -p inspection/smali/com/jivara/tv
           cp decoded/assets/index.html inspection/index.html
           cp decoded/AndroidManifest.xml inspection/AndroidManifest.xml
-          mkdir -p inspection/smali/com/jivara/tv
-          cp decoded/smali_classes3/com/jivara/tv/MainActivity.smali inspection/smali/com/jivara/tv/
-          cp decoded/smali_classes3/com/jivara/tv/MainActivity\$NativeBridge.smali inspection/smali/com/jivara/tv/
-          find decoded/smali_classes3/com/jivara/tv -maxdepth 1 -type f -name 'MainActivity\$*.smali' -exec cp {} inspection/smali/com/jivara/tv/ \\;
+          for f in decoded/smali_classes3/com/jivara/tv/MainActivity*.smali; do
+            test -f "$f" && cp "$f" inspection/smali/com/jivara/tv/
+          done
           grep -n -E 'PlayerView|SurfaceView|TextureView|FrameLayout|addView|setZOrder' decoded/smali_classes3/com/jivara/tv/MainActivity.smali > inspection/native-player-layout.txt || true
-          if [ -d decoded/smali ]; then cp -a decoded/smali inspection/; fi
-          if [ -d decoded/smali_classes2 ]; then cp -a decoded/smali_classes2 inspection/; fi
-          if [ -d decoded/smali_classes3 ]; then cp -a decoded/smali_classes3 inspection/; fi
           grep -RniE "AndroidPlayer|isPlaying|fastForward|rewind|seekTo|pause|play" decoded/smali* > inspection/player-bridge-search.txt || true
           echo "Decoded asset SHA256:"
           sha256sum inspection/index.html
-          echo "Player bridge matches:"
-          head -n 250 inspection/player-bridge-search.txt || true
           echo "Native player layout matches:"
           cat inspection/native-player-layout.txt || true
+          echo "Player bridge matches:"
+          head -n 250 inspection/player-bridge-search.txt || true
 
       - name: Upload decoded player source and bridge
         uses: actions/upload-artifact@v4
