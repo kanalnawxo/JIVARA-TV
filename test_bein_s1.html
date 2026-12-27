@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="ku">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>JIVARA TV - BEIN SPORT 1 S1 Test</title>
+<title>JIVARA TV - S1 Logo Test</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101114;color:#fff;font:16px Arial,sans-serif;display:grid;place-items:center;min-height:100vh;padding:20px}
 main{width:min(100%,1000px)}h2{font-size:20px;margin:0 0 12px}
@@ -14,21 +14,21 @@ video{width:100%;height:100%;display:block;object-fit:contain}
 </style>
 </head>
 <body><main>
-<h2>BEIN SPORT 1 — تاقیکردنەوەی لۆگۆی S1</h2>
+<h2>تاقیکردنەوەی لۆگۆی S1 لەسەر ڤیدیۆ</h2>
 <div class="player">
 <video id="video" controls autoplay muted playsinline></video>
 <img id="mark" src="https://raw.githubusercontent.com/kanalnawxo/JIVARA-TV/main/logos/S1.png" alt="S1 logo">
 </div>
-<div id="status">چاوەڕێی بارکردنی ڤیدیۆ...</div>
+<div id="status">چاوەڕێی بارکردنی ڤیدیۆی تاقیکردنەوە...</div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
 <script>
 const video=document.getElementById('video'),status=document.getElementById('status');
-const src='http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_1_fhd/tracks-v1a1/mono.ts.m3u8';
+const src='https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8';
 if(Hls.isSupported()){
  const hls=new Hls();hls.loadSource(src);hls.attachMedia(video);
- hls.on(Hls.Events.MANIFEST_PARSED,()=>{status.textContent='ڤیدیۆ بارکرا. ئەگەر پەخش نەبوو دوگمەی Play دابگرە.';video.play().catch(()=>{});});
- hls.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal)status.textContent='هەڵە لە پەخشکردن: ڕەنگە سێرڤەر CORS یان دەستگەیشتن بە ستریم ڕێگری بکات.';});
+ hls.on(Hls.Events.MANIFEST_PARSED,()=>{status.textContent='ڤیدیۆی تاقیکردنەوە بارکرا؛ لۆگۆی S1 دەبێت لە سەرەوەی چەپ دیار بێت.';video.play().catch(()=>{});});
+ hls.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal)status.textContent='نەتوانرا ڤیدیۆ باربکرێت. دووبارە بارکردنەوەی پەڕەکە تاقی بکەرەوە.';});
 }else if(video.canPlayType('application/vnd.apple.mpegurl')){
  video.src=src;status.textContent='ستریم ئامادەیە؛ Play دابگرە.';
 }else status.textContent='ئەم براوزەرە پشتگیری HLS ناکات.';
