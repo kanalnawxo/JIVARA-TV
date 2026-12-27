@@ -15,12 +15,10 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-
       - name: Install apktool
         run: |
           sudo apt-get update
           sudo apt-get install -y apktool
-
       - name: Decode the exact v1.0.5 APK
         run: |
           set -euo pipefail
@@ -28,23 +26,23 @@ jobs:
           sha256sum "JIVARA_TV_fixed_v1.0.5.apk"
           unzip -t "JIVARA_TV_fixed_v1.0.5.apk"
           apktool d -f "JIVARA_TV_fixed_v1.0.5.apk" -o decoded
-          find decoded/assets -maxdepth 3 -type f -print | sort
-          test -f decoded/assets/index.html
-          mkdir -p inspection/smali/com/jivara/tv
+          mkdir -p inspection/smali/com/jivara/tv inspection/res/layout inspection/res/values
           cp decoded/assets/index.html inspection/index.html
           cp decoded/AndroidManifest.xml inspection/AndroidManifest.xml
+          cp decoded/res/layout/exo_player_view.xml inspection/res/layout/
+          cp decoded/res/values/attrs.xml inspection/res/values/ || true
+          cp decoded/res/values/public.xml inspection/res/values/ || true
           for f in decoded/smali_classes3/com/jivara/tv/MainActivity*.smali; do
             test -f "$f" && cp "$f" inspection/smali/com/jivara/tv/
           done
           grep -n -E 'PlayerView|SurfaceView|TextureView|FrameLayout|addView|setZOrder' decoded/smali_classes3/com/jivara/tv/MainActivity.smali > inspection/native-player-layout.txt || true
           grep -RniE "AndroidPlayer|isPlaying|fastForward|rewind|seekTo|pause|play" decoded/smali* > inspection/player-bridge-search.txt || true
-          echo "Decoded asset SHA256:"
-          sha256sum inspection/index.html
+          echo "PlayerView layout:"
+          cat inspection/res/layout/exo_player_view.xml
+          echo "Relevant resource attributes:"
+          grep -RniE 'surface_type|texture_view|surface_view' decoded/res/values inspection/res/layout || true
           echo "Native player layout matches:"
           cat inspection/native-player-layout.txt || true
-          echo "Player bridge matches:"
-          head -n 250 inspection/player-bridge-search.txt || true
-
       - name: Upload decoded player source and bridge
         uses: actions/upload-artifact@v4
         with:
